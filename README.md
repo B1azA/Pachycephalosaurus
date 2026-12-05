@@ -51,3 +51,29 @@ Unlike the upstream Finpilot template, this repository is simplified to a **sing
 ```bash
 sudo bootc switch --transport registry ghcr.io/b1aza/pachycephalosaurus:stable
 sudo systemctl reboot
+```
+
+### Post-install commands
+```bash
+ujust install-default-apps    # Install default packages from Brewfile
+ujust install-dev-tools       # Install development tools from Brewfile
+ujust configure-dev-groups    # Add current user to docker and libvirt groups
+ujust install-config          # Re-apply image defaults (backs up existing files)
+```
+
+### Local testing & building
+```bash
+just build            # Build the container image locally
+just build-qcow2      # Build a QCOW2 disk image for a VM
+just run-vm-qcow2     # Boot the image in a VM (QEMU or web console)
+just build-iso        # Build an installer ISO
+just test-unit        # Run the Bats test suite
+```
+
+### Image Signing
+```bash
+cosign verify \
+  --certificate-identity-regexp="[https://github.com/b1aza/pachycephalosaurus/.github/workflows/](https://github.com/b1aza/pachycephalosaurus/.github/workflows/)" \
+  --certificate-oidc-issuer="[https://token.actions.githubusercontent.com](https://token.actions.githubusercontent.com)" \
+  ghcr.io/b1aza/pachycephalosaurus:stable
+```
