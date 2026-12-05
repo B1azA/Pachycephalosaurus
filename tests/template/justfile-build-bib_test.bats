@@ -220,7 +220,7 @@ bib_run_args() {
     # BIB is given a reference that must resolve in local storage.
     run_just build-iso
     [ "$status" -eq 0 ]
-    grep -qF "tag localhost/pachycephalosaurus:stable ghcr.io/projectbluefin/pachycephalosaurus:stable" "${PODMAN_LOG}"
+    grep -qF "tag localhost/pachycephalosaurus:stable ghcr.io/b1aza/pachycephalosaurus:stable" "${PODMAN_LOG}"
 }
 
 @test "build-qcow2 never reads image-info.json and never re-tags" {
