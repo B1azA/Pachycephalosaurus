@@ -7,7 +7,7 @@
 # a machine can boot, and nothing exercised it. Its decisions are invisible
 # until an ISO is in a user's hands: an ISO built against the local build tag
 # gives the installed system a `bootc switch` origin pointing at
-# `localhost/finpilot`, which no host can ever pull an update from, and the
+# `localhost/pachycephalosaurus`, which no host can ever pull an update from, and the
 # recipe deliberately re-derives the published repository from the image's own
 # image-info.json to avoid exactly that, while the channel comes from the tag
 # the caller named. It also builds under `sudo podman run`
@@ -58,7 +58,7 @@ setup() {
     # reports. The ISO path reads the published repository out of this.
     # CI only ever builds on main as stable-testing and promotes that digest to
     # :stable, so the baked image-tag is stable-testing even in a stable image.
-    export STUB_IMAGE_INFO='{"image-ref":"ostree-image-signed:docker://ghcr.io/projectbluefin/finpilot","image-tag":"stable-testing"}'
+    export STUB_IMAGE_INFO='{"image-ref":"ostree-image-signed:docker://ghcr.io/projectbluefin/pachycephalosaurus","image-tag":"stable-testing"}'
     # Exit status for the BIB `podman run`; non-zero drives the cleanup trap.
     export STUB_BIB_STATUS=0
 
@@ -174,20 +174,20 @@ bib_run_args() {
 }
 
 @test "build-iso builds against the published reference from image-info.json" {
-    # An ISO built against localhost/finpilot installs a system whose bootc
-    # origin is localhost/finpilot, which never updates. The recipe reads the
+    # An ISO built against localhost/pachycephalosaurus installs a system whose bootc
+    # origin is localhost/pachycephalosaurus, which never updates. The recipe reads the
     # real reference out of the image instead of hardcoding one.
     run_just build-iso
     [ "$status" -eq 0 ]
     args="$(bib_run_args)"
-    [[ "${args}" == *"ghcr.io/projectbluefin/finpilot:stable"* ]]
-    [[ "${args}" != *"localhost/finpilot:stable"* ]]
+    [[ "${args}" == *"ghcr.io/projectbluefin/pachycephalosaurus:stable"* ]]
+    [[ "${args}" != *"localhost/pachycephalosaurus:stable"* ]]
 }
 
 @test "build-iso strips the ostree transport prefix from image-ref" {
     # image-ref is an ostree source URI; BIB wants a bare registry reference.
     export STUB_IMAGE_INFO='{"image-ref":"ostree-image-signed:docker://ghcr.io/example/img","image-tag":"stable-testing"}'
-    run_just build-iso localhost/finpilot testing
+    run_just build-iso localhost/pachycephalosaurus testing
     [ "$status" -eq 0 ]
     args="$(bib_run_args)"
     [[ "${args}" == *"ghcr.io/example/img:testing"* ]]
@@ -199,28 +199,28 @@ bib_run_args() {
     # :stable is a digest copy of the :stable-testing build, so its baked
     # image-tag says stable-testing. An ISO built from :stable must still give
     # installed machines a :stable origin.
-    export STUB_IMAGE_INFO='{"image-ref":"ostree-image-signed:docker://ghcr.io/projectbluefin/finpilot","image-tag":"stable-testing"}'
-    run_just build-iso ghcr.io/projectbluefin/finpilot stable
+    export STUB_IMAGE_INFO='{"image-ref":"ostree-image-signed:docker://ghcr.io/projectbluefin/pachycephalosaurus","image-tag":"stable-testing"}'
+    run_just build-iso ghcr.io/projectbluefin/pachycephalosaurus stable
     [ "$status" -eq 0 ]
     args="$(bib_run_args)"
-    [[ "${args}" == *"ghcr.io/projectbluefin/finpilot:stable" ]]
+    [[ "${args}" == *"ghcr.io/projectbluefin/pachycephalosaurus:stable" ]]
     [[ "${args}" != *":stable-testing"* ]]
     run grep -q ':stable-testing' "${PODMAN_LOG}"
     [ "$status" -ne 0 ]
 }
 
 @test "build-iso targets stable-testing when the caller asks for it" {
-    export STUB_IMAGE_INFO='{"image-ref":"ostree-image-signed:docker://ghcr.io/projectbluefin/finpilot","image-tag":"stable"}'
-    run_just build-iso ghcr.io/projectbluefin/finpilot stable-testing
+    export STUB_IMAGE_INFO='{"image-ref":"ostree-image-signed:docker://ghcr.io/projectbluefin/pachycephalosaurus","image-tag":"stable"}'
+    run_just build-iso ghcr.io/projectbluefin/pachycephalosaurus stable-testing
     [ "$status" -eq 0 ]
-    [[ "$(bib_run_args)" == *"ghcr.io/projectbluefin/finpilot:stable-testing" ]]
+    [[ "$(bib_run_args)" == *"ghcr.io/projectbluefin/pachycephalosaurus:stable-testing" ]]
 }
 
 @test "build-iso tags the local image with the published reference first" {
     # BIB is given a reference that must resolve in local storage.
     run_just build-iso
     [ "$status" -eq 0 ]
-    grep -qF "tag localhost/finpilot:stable ghcr.io/projectbluefin/finpilot:stable" "${PODMAN_LOG}"
+    grep -qF "tag localhost/pachycephalosaurus:stable ghcr.io/projectbluefin/pachycephalosaurus:stable" "${PODMAN_LOG}"
 }
 
 @test "build-qcow2 never reads image-info.json and never re-tags" {
@@ -232,7 +232,7 @@ bib_run_args() {
     [ "$status" -ne 0 ]
     run grep -q '^tag ' "${PODMAN_LOG}"
     [ "$status" -ne 0 ]
-    [[ "$(bib_run_args)" == *"localhost/finpilot:stable"* ]]
+    [[ "$(bib_run_args)" == *"localhost/pachycephalosaurus:stable"* ]]
 }
 
 @test "build-qcow2 honours an explicit target image and tag" {
