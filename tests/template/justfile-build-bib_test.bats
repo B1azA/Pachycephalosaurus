@@ -58,7 +58,7 @@ setup() {
     # reports. The ISO path reads the published repository out of this.
     # CI only ever builds on main as stable-testing and promotes that digest to
     # :stable, so the baked image-tag is stable-testing even in a stable image.
-    export STUB_IMAGE_INFO='{"image-ref":"ostree-image-signed:docker://ghcr.io/projectbluefin/pachycephalosaurus","image-tag":"stable-testing"}'
+    export STUB_IMAGE_INFO='{"image-ref":"ostree-image-signed:docker://ghcr.io/b1aza/pachycephalosaurus","image-tag":"stable-testing"}'
     # Exit status for the BIB `podman run`; non-zero drives the cleanup trap.
     export STUB_BIB_STATUS=0
 
@@ -180,7 +180,7 @@ bib_run_args() {
     run_just build-iso
     [ "$status" -eq 0 ]
     args="$(bib_run_args)"
-    [[ "${args}" == *"ghcr.io/projectbluefin/pachycephalosaurus:stable"* ]]
+    [[ "${args}" == *"ghcr.io/b1aza/pachycephalosaurus:stable"* ]]
     [[ "${args}" != *"localhost/pachycephalosaurus:stable"* ]]
 }
 
