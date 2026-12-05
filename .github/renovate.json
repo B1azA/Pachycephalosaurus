@@ -46,12 +46,6 @@
       "automerge": true
     },
     {
-      "description": "Hold quay.io/fedora-ostree-desktops/* at its currently pinned major. The repository tags every active branch — `43`/`44` (released), `45`/`46` (pending) — and the docker versioning parses all of them as version candidates, so a cross-major pin would jump to an unreleased release the build has not been validated against. Disable the major outright, the same way the Ubuntu rule below does, rather than filtering with allowedVersions, whose regex/range syntax does not enforce a major ceiling here. The pin/digest bumps within the pinned major still automerge from the rule above.",
-      "matchDepNames": ["quay.io/fedora-ostree-desktops/*"],
-      "matchUpdateTypes": ["major"],
-      "enabled": false
-    },
-    {
       "description": "Third-party GitHub Actions (everything except first-party projectbluefin/** and Homebrew/actions, which the rule below keeps separate) are safe to automerge once their release is three days old. The three-day minimumReleaseAge is the review window that #305 asked for and that #645 confirmed: a compromised update has time to be spotted before it lands, while the project still sheds its daily dependency toil. First-party projectbluefin/** actions stay automerged immediately.",
       "matchManagers": ["github-actions"],
       "matchPackageNames": ["!projectbluefin/**", "!Homebrew/actions"],
