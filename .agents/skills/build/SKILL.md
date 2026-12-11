@@ -56,15 +56,14 @@ Actions. Do not hand-edit a digest; let Renovate propose it.
 
 The base image carries both a tag and a digest
 (`quay.io/fedora-ostree-desktops/cosmic-atomic:N@sha256:…`). Renovate keeps the
-digest current, but it never moves across a Fedora major: the `packageRules`
-entry in `.github/renovate.json` that matches
+digest current within the pinned major. A Fedora major rebase is owner-gated: the
+`packageRules` entry in `.github/renovate.json` that matches
 `matchDepNames: ["quay.io/fedora-ostree-desktops/*"]` with
-`matchUpdateTypes: ["major"]` sets `enabled: false`, so no major update is
-proposed — including an already-released one such as 44 -> 45. That is
-deliberate: the namespace also tags unreleased branches, and every major rebase
-is a manual step tied to a known-good validation. Bump the tag in `Containerfile`
-by hand when the next major is released and validated; Renovate re-pins the
-digest on the next run.
+`matchUpdateTypes: ["major"]` sets `dependencyDashboardApproval: true`, so the
+major appears in the Dependency Dashboard and Renovate opens no PR until the owner
+ticks the box. That is deliberate: the namespace also tags unreleased branches, so
+a pre-release must not show up as a ready PR. When you accept a new major, bump
+the tag in `Containerfile` (Renovate re-pins the digest on the next run).
 
 The base image's `FROM` line is the only place the base is chosen, so the Fedora
 major cannot desync the way a hand-maintained `FEDORA_MAJOR_VERSION` ARG could.

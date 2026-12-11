@@ -5,6 +5,7 @@
   "prConcurrentLimit": 20,
   "recreateWhen": "always",
   "rebaseWhen": "auto",
+  "dependencyDashboard": true,
   "customManagers": [
     {
       "customType": "regex",
@@ -44,6 +45,13 @@
       ],
       "matchUpdateTypes": ["digest", "pinDigest", "pin"],
       "automerge": true
+    },
+    {
+      "description": "A Fedora major rebase is deliberate and owner-gated. dependencyDashboardApproval lists it in the Dependency Dashboard instead of opening a PR: the dashboard entry is the heads-up, the checkbox is the approval, and only then does Renovate open the PR (which the broad major rule below still holds at needs-owner-merge and which is assigned to the owner so the notification is reliable). The namespace also tags unreleased branches, so this keeps a pre-release from appearing as a ready PR.",
+      "matchDepNames": ["quay.io/fedora-ostree-desktops/*"],
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true,
+      "assignees": ["B1azA"]
     },
     {
       "description": "Third-party GitHub Actions (everything except first-party projectbluefin/** and Homebrew/actions, which the rule below keeps separate) are safe to automerge once their release is three days old. The three-day minimumReleaseAge is the review window that #305 asked for and that #645 confirmed: a compromised update has time to be spotted before it lands, while the project still sheds its daily dependency toil. First-party projectbluefin/** actions stay automerged immediately.",

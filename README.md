@@ -34,7 +34,7 @@ intermediate promotion Pull Requests):
 
 ### Automated Updates (Renovate)
 - **Routine updates & patches (`digest`, `pin`, `patch`, `minor`):** Renovate checks for updates regularly, validates them via the test build (`pr-build.yml`), and automatically merges (`automerge`) them into `main` once checks pass.
-- **Major OS releases (`major`, e.g., Fedora 44 → 45):** Renovate opens a Pull Request labeled `needs-owner-merge` and **never automerges it** — it waits for manual review and a human merge click.
+- **Major OS releases (`major`, e.g., Fedora 44 → 45):** Renovate lists the new major in the **Dependency Dashboard** issue instead of opening a Pull Request. Tick the box there to let it open a PR (labeled `needs-owner-merge` and assigned to you), then merge it — nothing lands automatically. The base image's namespace also tags unreleased branches, so this keeps a pre-release from showing up as a ready PR.
 - **GitHub Actions runner:** Held at `ubuntu-24.04` to maintain compatibility with `projectbluefin/actions`.
 
 ---

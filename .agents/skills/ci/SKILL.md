@@ -96,12 +96,13 @@ next update.
 
 Self-hosted through `projectbluefin/actions`. It pins GitHub Actions to SHAs and
 updates image digests. The policy lives in `.github/renovate.json`: updates below
-a major automerge once checks pass; majors wait for a pull request — except
-`quay.io/fedora-ostree-desktops/*`, where cross-major bumps do not open a PR at
-all (the rule is `enabled: false`). A Fedora major rebase for that namespace is a
-deliberate manual step: bump the tag in `Containerfile` by hand when the next
-major is released and validated. A major's pull request also gets the
-`needs-owner-merge` label. `automerge: false` only stops Renovate; a merge bot can
+a major automerge once checks pass; a major waits for a pull request. A Fedora
+base-image major (`quay.io/fedora-ostree-desktops/*`) is gated one step earlier:
+`dependencyDashboardApproval: true` lists it in the Dependency Dashboard instead
+of opening a PR, and the owner ticks the checkbox to let Renovate open it. The
+namespace also tags unreleased branches, so this keeps a pre-release from showing
+up as a ready PR. The PR that then opens carries the `needs-owner-merge` label and
+is assigned to the owner. `automerge: false` only stops Renovate; a merge bot can
 still merge the pull request once checks pass. projectbluefin's hive honours that
 label and leaves the merge to the owner. `build-image.yml` is kept on its own
 `release-workflows-` branch and always uses `automerge: false`; the hive handles
