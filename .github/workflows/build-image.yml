@@ -26,7 +26,8 @@ env:
   # local builds agree. Set IMAGE_DESC, IMAGE_KEYWORDS, IMAGE_LOGO_URL or
   # IMAGE_REF here only to override the Containerfile deliberately.
   DEFAULT_TAG: "stable"
-  PRODUCTION_BRANCH: "main" # The branch that publishes :stable production images
+  # Single-branch model: main is the only branch and publishes the stable stream.
+  TAG_STREAM: "stable"
   REGISTRY_CACHE_WRITE: "1" # CI always writes the layer cache; local builds stay read-only
   ENABLE_RECHUNKING: "false"
   RECHUNK_MAX_LAYERS: "128"
@@ -52,21 +53,6 @@ jobs:
         run: |
           echo "IMAGE_REGISTRY=${IMAGE_REGISTRY,,}" >> "${GITHUB_ENV}"
           echo "IMAGE_NAME=${IMAGE_NAME,,}" >> "${GITHUB_ENV}"
-
-      - name: Determine image tag
-        id: determine-tag
-        shell: bash
-        env:
-          REF_NAME: ${{ github.ref_name }}
-        run: |
-          if [[ "${REF_NAME}" != "${PRODUCTION_BRANCH}" ]]; then
-            echo "DEFAULT_TAG=${DEFAULT_TAG}-testing" >> "${GITHUB_ENV}"
-            echo "TAG_STREAM=testing" >> "${GITHUB_ENV}"
-            echo "Building testing image: ${DEFAULT_TAG}-testing"
-          else
-            echo "TAG_STREAM=${DEFAULT_TAG}" >> "${GITHUB_ENV}"
-            echo "Building production image: ${DEFAULT_TAG}"
-          fi
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -150,12 +136,7 @@ jobs:
           }
 
           for tag in "${generated_tags[@]}"; do
-            if [[ "${TAG_STREAM}" == "testing" ]]; then
-              [[ "${tag}" == "testing" ]] && add_tag "${tag}"
-              add_tag "${tag/testing/stable-testing}"
-            else
-              add_tag "${tag}"
-            fi
+            add_tag "${tag}"
           done
           add_tag "${DEFAULT_TAG}"
           add_tag "latest"
@@ -251,7 +232,7 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: sbom-finpilot
+          name: sbom-${{ env.IMAGE_NAME }}
           path: sbom-current/
           if-no-files-found: error
           retention-days: 90
@@ -287,5 +268,5 @@ jobs:
       - name: Fail if main has no SBOM
         if: always() && github.ref == 'refs/heads/main' && steps.push.outcome == 'success' && steps.sbom-digest.outcome != 'success'
         run: |
-          echo "::error::No SBOM was recorded for this image. The release will refuse to publish it. Re-run this build, or let the next build replace it before promoting."
+          echo "::error::No SBOM was recorded for this image. Re-run this build."
           exit 1
