@@ -24,9 +24,10 @@ defines three things:
      branding, and the Brew/Flatpak/ujust plumbing
    - `ghcr.io/ublue-os/brew` — the Homebrew integration
 
-2. **Base image** — the `FROM` line. It defaults to Fedora Silverblue and is the
-   only place the base is chosen. `just build` reads the image name and tag from
-   it; the Fedora major is read from the base image itself during the build.
+2. **Base image** — the `FROM` line. It defaults to Fedora COSMIC Atomic
+   (`quay.io/fedora-ostree-desktops/cosmic-atomic`) and is the only place the
+   base is chosen. `just build` reads the image name and tag from it; the Fedora
+   major is read from the base image itself during the build.
 
 3. **Phases** — each build script runs in its own `RUN` block, in the order the
    Containerfile names them. [build/README.md](../../../build/README.md) lists
@@ -66,8 +67,8 @@ copying it:
 
 - `projectbluefin/common` — the shared runtime layer and the lifecycle label
   workflow
-- `projectbluefin/actions` — the reusable workflows for image build, promotion,
-  sync, PR validation, and Renovate
+- `projectbluefin/actions` — the reusable workflows for image build, PR
+  validation, and Renovate
 - `ublue-os/brew` — the Homebrew integration
 
 Changes stay in this repository. `ublue-os/*` is read-only.

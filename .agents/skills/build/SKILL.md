@@ -45,9 +45,8 @@ the repository name.
 
 `build-iso` gives installed machines a `bootc` origin built from the image's
 `image-info.json` `image-ref` plus the tag you pass, e.g. `just build-iso
-ghcr.io/projectbluefin/finpilot stable`. Never read the channel from the baked
-`image-tag`: CI builds only as `stable-testing` and `:stable` is a digest copy,
-so that value is `stable-testing` even in the stable image.
+ghcr.io/b1aza/pachycephalosaurus stable`. Always pass the channel explicitly
+(`:stable` or `:latest`); never read it from the baked `image-tag`.
 
 ## Pinning
 
@@ -56,7 +55,7 @@ Every OCI reference is pinned by digest and updated by Renovate: the base image,
 Actions. Do not hand-edit a digest; let Renovate propose it.
 
 Exception: the base image's Fedora major (the final `FROM
-quay.io/fedora-ostree-desktops/silverblue:N` in `Containerfile`) is *not*
+quay.io/fedora-ostree-desktops/cosmic-atomic:N` in `Containerfile`) is *not*
 updated by Renovate. The `packageRules` entry in `.github/renovate.json` that
 matches `matchDepNames: ["quay.io/fedora-ostree-desktops/*"]` with
 `matchUpdateTypes: ["major"]` sets `enabled: false`, so *no* major update is

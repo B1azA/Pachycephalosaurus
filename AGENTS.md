@@ -18,12 +18,12 @@ These hold for every change:
 
 ## Branches and releases
 
-`main` is the testing branch: pushes publish `:stable-testing`. `stable` is
-production, and it never rebuilds — `execute-release.yml` promotes the exact
-digest `main` already built. Promotion is `main` → `stable` through the
-auto-opened squash PR, and a hotfix lands on `main` and is promoted. `stable` takes
-no direct commits. The README owns the release table and the promotion gate's
-current limits.
+This repository is a **single-branch** fork of the template: `main` is the only
+branch and the production branch. Every push or merge to `main` builds the image
+and publishes it directly as `:stable` and `:latest` — there is no separate
+`stable` branch, no candidate `:stable-testing` channel and no promotion step.
+Renovate merges routine updates into `main` once checks pass; a major waits for a
+human merge. The README owns the release table.
 
 ## Pull request comments
 
