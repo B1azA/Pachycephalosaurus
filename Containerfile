@@ -132,8 +132,6 @@ RUN rm -rf /opt && ln -s /var/opt /opt
 ## overlay layers above.
 ARG IMAGE_DESC="My Customized Universal Blue Image"
 ARG IMAGE_CREATED=""
-ARG IMAGE_LOGO_URL="https://avatars.githubusercontent.com/u/120078124?s=200&v=4"
-ARG IMAGE_KEYWORDS="bootc,ublue,universal-blue"
 ARG IMAGE_REF="main"
 ## The commit the image was built from. It is declared here, with the other
 ## volatile metadata, so a new commit only invalidates the label layer.
@@ -149,11 +147,6 @@ LABEL org.opencontainers.image.title="${IMAGE_NAME}" \
       org.opencontainers.image.url="https://github.com/${IMAGE_VENDOR}/${IMAGE_NAME}" \
       org.opencontainers.image.vendor="${IMAGE_VENDOR}" \
       org.opencontainers.image.created="${IMAGE_CREATED}" \
-      io.artifacthub.package.readme-url="https://raw.githubusercontent.com/${IMAGE_VENDOR}/${IMAGE_NAME}/refs/heads/main/README.md" \
-      io.artifacthub.package.logo-url="${IMAGE_LOGO_URL}" \
-      io.artifacthub.package.keywords="${IMAGE_KEYWORDS}" \
-      io.artifacthub.package.license="Apache-2.0" \
-      io.artifacthub.package.deprecated="false" \
       containers.bootc="1"
 
 ### INIT

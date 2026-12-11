@@ -301,17 +301,15 @@ podman_build_args() {
 }
 
 @test "build: forwards explicit Containerfile metadata overrides" {
-    IMAGE_DESC="Custom image" IMAGE_LOGO_URL="https://example.com/logo.svg" IMAGE_KEYWORDS="bootc,custom" IMAGE_REF="feature" run_just build finpilot stable
+    IMAGE_DESC="Custom image" IMAGE_REF="feature" run_just build finpilot stable
     [ "$status" -eq 0 ]
     local args
     args="$(podman_build_args)"
     [[ "${args}" == *"--build-arg IMAGE_DESC=Custom image"* ]]
-    [[ "${args}" == *"--build-arg IMAGE_LOGO_URL=https://example.com/logo.svg"* ]]
-    [[ "${args}" == *"--build-arg IMAGE_KEYWORDS=bootc,custom"* ]]
     [[ "${args}" == *"--build-arg IMAGE_REF=feature"* ]]
 }
 
-@test "Containerfile: owns the OCI and ArtifactHub label schema" {
+@test "Containerfile: owns the OCI label schema" {
     run grep -F 'LABEL org.opencontainers.image.title="${IMAGE_NAME}" \' "${REPO_ROOT}/Containerfile"
     [ "$status" -eq 0 ]
     run grep -F 'org.opencontainers.image.version="${VERSION}" \' "${REPO_ROOT}/Containerfile"
@@ -322,10 +320,14 @@ podman_build_args() {
     [ "$status" -eq 0 ]
     run grep -F 'org.opencontainers.image.source="https://github.com/${IMAGE_VENDOR}/${IMAGE_NAME}/blob/${IMAGE_REF}/Containerfile" \' "${REPO_ROOT}/Containerfile"
     [ "$status" -eq 0 ]
-    run grep -F 'io.artifacthub.package.license="Apache-2.0" \' "${REPO_ROOT}/Containerfile"
-    [ "$status" -eq 0 ]
     run grep -F 'containers.bootc="1"' "${REPO_ROOT}/Containerfile"
     [ "$status" -eq 0 ]
+}
+
+@test "Containerfile: ships no Artifact Hub labels" {
+    # The image is not indexed on Artifact Hub; the labels are dead weight.
+    run grep -F 'io.artifacthub.package' "${REPO_ROOT}/Containerfile"
+    [ "$status" -ne 0 ]
 }
 
 @test "build: reads the layer cache but never writes it by default" {

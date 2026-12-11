@@ -210,10 +210,10 @@ build $target_image=IMAGE_NAME $tag=DEFAULT_TAG:
     BUILD_ARGS+=("--build-arg" "UBLUE_IMAGE_TAG=${UBLUE_IMAGE_TAG:-${tag}}")
     BUILD_ARGS+=("--build-arg" "BASE_IMAGE_NAME=${base_image_name}")
 
-    # The Containerfile owns the OCI/ArtifactHub metadata, including URLs
-    # derived from image identity. Pass only explicit metadata overrides.
+    # The Containerfile owns the OCI metadata, including URLs derived from image
+    # identity. Pass only explicit metadata overrides.
     BUILD_ARGS+=("--build-arg" "IMAGE_CREATED=$(date -u +%Y\-%m\-%d\T%H\:%M\:%S\Z)")
-    for metadata_arg in IMAGE_DESC IMAGE_LOGO_URL IMAGE_KEYWORDS IMAGE_REF; do
+    for metadata_arg in IMAGE_DESC IMAGE_REF; do
         if [[ -n "${!metadata_arg:-}" ]]; then
             BUILD_ARGS+=("--build-arg" "${metadata_arg}=${!metadata_arg}")
         fi
