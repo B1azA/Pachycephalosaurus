@@ -13,7 +13,7 @@ from Flathub. Nothing is embedded in the image or the ISO.
 An INI file, one section per app:
 
 ```ini
-[Flatpak Preinstall org.mozilla.Thunderbird]
+[Flatpak Preinstall com.github.tchx84.Flatseal]
 Branch=stable
 ```
 
