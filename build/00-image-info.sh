@@ -36,7 +36,7 @@ OS_RELEASE="${ROOT_DIR}/usr/lib/os-release"
 # it. VERSION_ID is never rewritten below, so a repeat run agrees. An explicit
 # FEDORA_MAJOR_VERSION still wins, matching the URL overrides above.
 if [[ -z "${FEDORA_MAJOR_VERSION:-}" && -r "${OS_RELEASE}" ]]; then
-    FEDORA_MAJOR_VERSION="$(sed -n 's/^VERSION_ID="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' "${OS_RELEASE}")"
+	FEDORA_MAJOR_VERSION="$(sed -n 's/^VERSION_ID="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' "${OS_RELEASE}")"
 fi
 : "${FEDORA_MAJOR_VERSION:?FEDORA_MAJOR_VERSION must be set or derivable from ${OS_RELEASE}}"
 
@@ -65,32 +65,32 @@ fi
 IMAGE_REF="ostree-unverified-image:docker://ghcr.io/${IMAGE_VENDOR}/${IMAGE_NAME}"
 
 json_escape() {
-    local value=$1
+	local value=$1
 
-    value=${value//\\/\\\\}
-    value=${value//\"/\\\"}
-    value=${value//$'\n'/\\n}
-    value=${value//$'\r'/\\r}
-    value=${value//$'\t'/\\t}
-    printf '%s' "${value}"
+	value=${value//\\/\\\\}
+	value=${value//\"/\\\"}
+	value=${value//$'\n'/\\n}
+	value=${value//$'\r'/\\r}
+	value=${value//$'\t'/\\t}
+	printf '%s' "${value}"
 }
 
 set_os_release_value() {
-    local key=$1
-    local value=$2
-    local escaped_value
+	local key=$1
+	local value=$2
+	local escaped_value
 
-    if grep -q "^${key}=" "${OS_RELEASE}"; then
-        # These escapes are for the sed replacement only. The append branch
-        # writes the value verbatim, so it must not see them.
-        escaped_value=${value//\\/\\\\}
-        escaped_value=${escaped_value//\"/\\\"}
-        escaped_value=${escaped_value//&/\\&}
-        escaped_value=${escaped_value//|/\\|}
-        sed -i "s|^${key}=.*|${key}=\"${escaped_value}\"|" "${OS_RELEASE}"
-    else
-        printf '%s="%s"\n' "${key}" "${value}" >>"${OS_RELEASE}"
-    fi
+	if grep -q "^${key}=" "${OS_RELEASE}"; then
+		# These escapes are for the sed replacement only. The append branch
+		# writes the value verbatim, so it must not see them.
+		escaped_value=${value//\\/\\\\}
+		escaped_value=${escaped_value//\"/\\\"}
+		escaped_value=${escaped_value//&/\\&}
+		escaped_value=${escaped_value//|/\\|}
+		sed -i "s|^${key}=.*|${key}=\"${escaped_value}\"|" "${OS_RELEASE}"
+	else
+		printf '%s="%s"\n' "${key}" "${value}" >>"${OS_RELEASE}"
+	fi
 }
 
 ###############################################################################
@@ -117,22 +117,22 @@ EOF
 # values. Fedora COSMIC Atomic already has VARIANT_ID, so appending only when it
 # was absent left installed images reporting themselves as Fedora.
 if [[ -f "${OS_RELEASE}" ]]; then
-    set_os_release_value "VARIANT_ID" "${IMAGE_NAME}"
-    set_os_release_value "PRETTY_NAME" "${IMAGE_NAME} (Version: ${VERSION})"
-    set_os_release_value "NAME" "${IMAGE_NAME}"
-    set_os_release_value "HOME_URL" "${HOME_URL}"
-    set_os_release_value "DOCUMENTATION_URL" "${DOCUMENTATION_URL}"
-    set_os_release_value "SUPPORT_URL" "${SUPPORT_URL}"
-    set_os_release_value "BUG_REPORT_URL" "${BUG_REPORT_URL}"
-    set_os_release_value "VERSION" "${VERSION} (${BASE_IMAGE_NAME})"
-    set_os_release_value "OSTREE_VERSION" "${VERSION}"
-    set_os_release_value "IMAGE_ID" "${IMAGE_NAME}"
-    set_os_release_value "IMAGE_VERSION" "${VERSION}"
+	set_os_release_value "VARIANT_ID" "${IMAGE_NAME}"
+	set_os_release_value "PRETTY_NAME" "${IMAGE_NAME} (Version: ${VERSION})"
+	set_os_release_value "NAME" "${IMAGE_NAME}"
+	set_os_release_value "HOME_URL" "${HOME_URL}"
+	set_os_release_value "DOCUMENTATION_URL" "${DOCUMENTATION_URL}"
+	set_os_release_value "SUPPORT_URL" "${SUPPORT_URL}"
+	set_os_release_value "BUG_REPORT_URL" "${BUG_REPORT_URL}"
+	set_os_release_value "VERSION" "${VERSION} (${BASE_IMAGE_NAME})"
+	set_os_release_value "OSTREE_VERSION" "${VERSION}"
+	set_os_release_value "IMAGE_ID" "${IMAGE_NAME}"
+	set_os_release_value "IMAGE_VERSION" "${VERSION}"
 
-    # The build commit is deliberately not written here. SHA_HEAD_SHORT is
-    # declared late in the Containerfile so a new commit only invalidates the
-    # label layer, and this phase runs first, so the value is not available.
-    # The commit ships as org.opencontainers.image.revision instead.
+	# The build commit is deliberately not written here. SHA_HEAD_SHORT is
+	# declared late in the Containerfile so a new commit only invalidates the
+	# label layer, and this phase runs first, so the value is not available.
+	# The commit ships as org.opencontainers.image.revision instead.
 fi
 
 printf 'Wrote %s\n' "${IMAGE_INFO}"
