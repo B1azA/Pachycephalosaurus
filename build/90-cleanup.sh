@@ -113,7 +113,7 @@ echo "::endgroup::"
 echo "::group:: Finalise automatic updates"
 
 # uupd owns the update policy; stop the desktop base's own updater racing it.
-# Guarded so a base without the unit (for example a non-Silverblue base) still
+# Guarded so a base without the unit (for example a non-desktop base) still
 # builds instead of failing on a missing unit.
 systemctl disable rpm-ostreed-automatic.timer 2>/dev/null || true
 

@@ -55,10 +55,10 @@ setup() {
     export PODMAN_LOG SUDO_LOG
 
     # What the `podman run --entrypoint /usr/bin/cat` of image-info.json
-    # reports. The ISO path reads the published repository out of this.
-    # CI only ever builds on main as stable-testing and promotes that digest to
-    # :stable, so the baked image-tag is stable-testing even in a stable image.
-    export STUB_IMAGE_INFO='{"image-ref":"ostree-image-signed:docker://ghcr.io/b1aza/pachycephalosaurus","image-tag":"stable-testing"}'
+    # reports. The ISO path reads the published repository out of this. The
+    # baked image-tag is not the channel: CI publishes directly, so an ISO must
+    # take its channel from the tag the caller names, not from this value.
+    export STUB_IMAGE_INFO='{"image-ref":"ostree-image-signed:docker://ghcr.io/b1aza/pachycephalosaurus","image-tag":"stable"}'
     # Exit status for the BIB `podman run`; non-zero drives the cleanup trap.
     export STUB_BIB_STATUS=0
 
@@ -196,9 +196,10 @@ bib_run_args() {
 }
 
 @test "build-iso takes the channel from the caller's tag, not the baked image-tag" {
-    # :stable is a digest copy of the :stable-testing build, so its baked
-    # image-tag says stable-testing. An ISO built from :stable must still give
-    # installed machines a :stable origin.
+    # The baked image-tag records the tag the image was built as; the channel an
+    # installed machine updates from is whatever tag the caller names. An ISO
+    # built for :stable must give installed machines a :stable origin even when
+    # the baked image-tag differs.
     export STUB_IMAGE_INFO='{"image-ref":"ostree-image-signed:docker://ghcr.io/projectbluefin/pachycephalosaurus","image-tag":"stable-testing"}'
     run_just build-iso ghcr.io/projectbluefin/pachycephalosaurus stable
     [ "$status" -eq 0 ]

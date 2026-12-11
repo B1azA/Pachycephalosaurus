@@ -3,18 +3,35 @@
 > ⚠️ **Disclaimer:** This is a personal hobby project built exclusively for my own private use. This image is **not production-ready**.
 
 A custom bootc operating system image based on **Fedora COSMIC Atomic** and built from the [Finpilot](https://github.com/projectbluefin/finpilot) template, assembled from shared OCI layers following the Universal Blue / Bluefin architecture:
+
 - **Base image:** `quay.io/fedora-ostree-desktops/cosmic-atomic`
 - **Inherited layers & tooling:** [`projectbluefin/common`](https://github.com/projectbluefin/common) and [`ublue-os/brew`](https://github.com/ublue-os/brew)
 
 ---
 
+## Quick start
+
+The project name is restated in files that cannot read each other, so a rename has
+to touch all of them or the image misidentifies itself:
+
+1. `Containerfile` — the `# Name:` comment and `ARG IMAGE_NAME`
+2. `Justfile` — the `export IMAGE_NAME` default
+3. `artifacthub-repo.yml` — `repositoryID`
+
+`just test-contract` fails when the three disagree. The name actually published is
+the repository name: `build-image.yml` derives it from `github.event.repository.name`.
+
+---
+
 ## Build & Update Workflow (CI/CD)
 
-Unlike the upstream Finpilot template, this repository is simplified to a **single `main` branch** (no separate `stable` branch and no intermediate promotion Pull Requests):
+Unlike the upstream Finpilot template, this repository is simplified to a **single
+`main` branch** (no separate `stable` branch, no candidate channel and no
+intermediate promotion Pull Requests):
 
 | Branch | Published tag | Behavior |
 | :--- | :--- | :--- |
-| `main` | `:stable` | Every push or merge to `main` builds the image and publishes it directly as `:stable` to `ghcr.io/b1aza/pachycephalosaurus:stable`. |
+| `main` | `:stable`, `:latest` | Every push or merge to `main` builds the image and publishes it directly as `:stable` (and `:latest`) to `ghcr.io/b1aza/pachycephalosaurus`. |
 
 ### Automated Updates (Renovate)
 - **Routine updates & patches (`digest`, `pin`, `patch`, `minor`):** Renovate checks for updates regularly, validates them via the test build (`pr-build.yml`), and automatically merges (`automerge`) them into `main` once checks pass.
@@ -26,7 +43,8 @@ Unlike the upstream Finpilot template, this repository is simplified to a **sing
 ## Customizations
 
 - **System packages (`build/20-packages-and-services.sh`):**
-  - Removed the default `cosmic-term` and replaced it with native `alacritty`.
+  - Adds `just`, `gum`, `fzf` and `jq` on top of the base image.
+  - Keeps the COSMIC desktop as shipped by the base, including `cosmic-term`.
 - **Runtime tooling:**
   - **Homebrew:** Pre-staged at build time and unpacked on first boot (`brew-setup.service`).
   - **Flatpaks:** Declared in `custom/flatpaks/` and installed automatically on first boot (`flatpak-preinstall.service`).
@@ -41,7 +59,8 @@ Unlike the upstream Finpilot template, this repository is simplified to a **sing
 - **CLI tools (Homebrew):** `custom/brew/`
 - **GUI applications (Flatpak):** `custom/flatpaks/`
 - **Custom `ujust` recipes:** `custom/ujust/`
-- **Default user configuration (`/etc/skel/.config`):** `custom/config/` (or `system_files/etc/skel/`)
+- **Default user configuration (`/etc/skel/.config`):** `custom/config/`
+- **System files overlaid onto `/`:** `custom/files/`
 
 ---
 
@@ -70,10 +89,24 @@ just build-iso        # Build an installer ISO
 just test-unit        # Run the Bats test suite
 ```
 
-### Image Signing
+---
+
+## Image signing
+
+The image is signed **keyless** in CI, through Cosign's OIDC flow, on the run that
+publishes it. There are no keys to generate or store. Verify a published image with:
+
 ```bash
 cosign verify \
-  --certificate-identity-regexp="[https://github.com/b1aza/pachycephalosaurus/.github/workflows/](https://github.com/b1aza/pachycephalosaurus/.github/workflows/)" \
-  --certificate-oidc-issuer="[https://token.actions.githubusercontent.com](https://token.actions.githubusercontent.com)" \
+  --certificate-identity-regexp="https://github.com/b1aza/pachycephalosaurus/.github/workflows/" \
+  --certificate-oidc-issuer="https://token.actions.githubusercontent.com" \
   ghcr.io/b1aza/pachycephalosaurus:stable
 ```
+
+The signature is checked **in CI, on the way to publication, and is not verified on the device.**
+The installed system updates over `ostree-unverified-image:docker://…`
+(`build/00-image-info.sh`), because the trust policy the image ships has no scope
+for this namespace: a signed transport would fall through to
+`/etc/containers/policy.json`'s `""` catch-all (`insecureAcceptAnything`) and
+report success having checked nothing. Device-side verification is a key-based
+signing change first, a policy change second.

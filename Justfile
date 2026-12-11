@@ -137,7 +137,7 @@ sudoif command *args:
 # registry already has that version, and a clean worktree also stamps the short
 # HEAD SHA.
 #
-# Example: just build finpilot stable-testing
+# Example: just build pachycephalosaurus stable
 
 # Build the image using the specified parameters
 [group('Image')]
@@ -277,7 +277,7 @@ tag-images $image_name="" $default_tag="" $tags="":
 # rootful, so CI runs `sudo -E just sbom`. build-image.yml and pr-build.yml both
 # call this recipe, so the PR check scans exactly the way main does (#686).
 #
-# Example: sudo -E just sbom finpilot stable
+# Example: sudo -E just sbom pachycephalosaurus stable
 
 # Generate the SBOM for a locally built image
 [group('Image')]
@@ -359,9 +359,8 @@ _build-bib $target_image $tag $type $config: (_rootful_load_image target_image t
     # published reference instead of the local build tag. The image names its
     # repository in image-info.json, which keeps one source of truth for forks
     # and means iso/iso.toml carries no image reference at all. The caller's tag
-    # names the channel: the baked image-tag is the compose-time tag, and
-    # `:stable` is a digest copy of the `:stable-testing` build, so trusting it
-    # would put every machine installed from a stable ISO on the test channel.
+    # names the channel, so the published reference is `image-ref` plus the tag
+    # you passed rather than whatever the baked image-tag happens to be.
     build_image="${target_image}:${tag}"
     if [[ "${type}" == "iso" ]]; then
         image_info=$(just sudoif podman run --rm --entrypoint /usr/bin/cat \

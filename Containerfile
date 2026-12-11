@@ -25,6 +25,7 @@
 #    - @ublue-os/brew - Homebrew integration
 #
 # 2. Base Image Options (edit the FROM line below):
+#    - `quay.io/fedora-ostree-desktops/cosmic-atomic` (Fedora, COSMIC desktop)
 #    - `quay.io/fedora-ostree-desktops/silverblue` (Fedora, GNOME desktop)
 #    - `quay.io/fedora-ostree-desktops/base-main` (Fedora, no desktop)
 #    - `quay.io/centos-bootc/centos-bootc:stream10` (CentOS-based)
@@ -48,14 +49,15 @@ COPY custom /custom
 COPY --from=common /system_files /oci/common
 COPY --from=brew /system_files /oci/brew
 
-# Base Image - GNOME included (Fedora official OSTree desktop)
-# Renovate will keep the digest pin up to date.
+# Base Image - COSMIC desktop (Fedora official OSTree desktop)
+# Renovate tracks the Fedora major tag; cross-major bumps stay disabled in
+# .github/renovate.json and are bumped here by hand.
 FROM quay.io/fedora-ostree-desktops/cosmic-atomic:44
 
 # Image identity - these define how bootc, fastfetch, and the ublue ecosystem
 # recognize your image. Change these to match your project name.
 ARG IMAGE_NAME="pachycephalosaurus"
-ARG IMAGE_VENDOR="projectbluefin"
+ARG IMAGE_VENDOR="b1aza"
 ARG UBLUE_IMAGE_TAG="stable"
 # Supplied by `just build` from the base image's FROM line.
 ARG BASE_IMAGE_NAME=""
