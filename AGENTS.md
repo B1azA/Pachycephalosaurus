@@ -32,12 +32,6 @@ ran, whether it passed, and what blocked — nothing else. When the only finding
 is "tests pass", post nothing. Mention someone only to ask for a specific
 action, and do it inside the combined comment.
 
-## Attribution
-
-End every commit with:
-
-    Assisted-by: <Model> via <Tool>
-
 ## Self-improvement
 
 Ship the work and update the owning skill in the same PR, not a follow-up. A
