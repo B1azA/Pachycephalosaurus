@@ -1,4 +1,10 @@
 # .pre-commit-config.yaml
+#
+# CI runs `pre-commit run --all-files` through
+# projectbluefin/actions/bootc-build/validate-pr (pr-validation.yml), so every
+# hook here is also a gate on a pull request. Keep the shell hooks scoped to the
+# same `*.sh` set `just lint` / `just format` resolve, and keep the local hooks
+# thin callers of the single implementations.
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -10,6 +16,34 @@ repos:
       - id: end-of-file-fixer
       - id: trailing-whitespace
 
+  # Shell scripts (*.sh only — the same scope as `just lint`). shellcheck-py
+  # bundles its own shellcheck, so the hook matches `just lint` regardless of
+  # what the runner image ships.
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.10.0.1
+    hooks:
+      - id: shellcheck
+        files: \.sh$
+
+  # Shell formatting. scop's shfmt hook bundles the shfmt binary; the args are
+  # kept identical to `just format` (write, no simplify) so the hook and the
+  # recipe agree byte for byte.
+  - repo: https://github.com/scop/pre-commit-shfmt
+    rev: v3.10.0-2
+    hooks:
+      - id: shfmt
+        files: \.sh$
+        args: [-w]
+
+  # Containerfile lint, matching the config validate-pr's hadolint-action uses.
+  - repo: https://github.com/AleksaC/hadolint-py
+    rev: v2.14.0
+    hooks:
+      - id: hadolint
+        files: (^|/)Containerfile$
+        types: [file]
+        args: [--config, .github/hadolint.yaml]
+
   # Brewfile validation has exactly one implementation: build/validate-brewfiles.sh.
   # This hook must stay a caller of that script and must never hand a repository
   # Brewfile to `brew bundle` / `brew bundle check` -- Brewfiles are a Ruby DSL,
@@ -17,6 +51,12 @@ repos:
   # tests/template/precommit-brewfile-hook_test.bats enforces this.
   - repo: local
     hooks:
+      - id: just-fmt
+        name: Check Justfile formatting
+        entry: just check
+        language: system
+        files: (^Justfile$|\.just$)
+        pass_filenames: false
       - id: validate-brewfiles
         name: Validate Brewfiles
         entry: bash -c 'if command -v brew &> /dev/null; then bash build/validate-brewfiles.sh custom/brew; else echo "⚠️  Homebrew not installed, skipping Brewfile validation"; fi'
