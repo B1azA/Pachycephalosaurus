@@ -16,9 +16,8 @@ to touch all of them or the image misidentifies itself:
 
 1. `Containerfile` — the `# Name:` comment and `ARG IMAGE_NAME`
 2. `Justfile` — the `export IMAGE_NAME` default
-3. `artifacthub-repo.yml` — `repositoryID`
 
-`just test-contract` fails when the three disagree. The name actually published is
+`just test-contract` fails when the two disagree. The name actually published is
 the repository name: `build-image.yml` derives it from `github.event.repository.name`.
 
 ---

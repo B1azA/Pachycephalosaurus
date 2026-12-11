@@ -32,7 +32,7 @@ There is no `stable` branch, no candidate channel and no promotion step.
 
 ## 1. Rename the project
 
-See the Quick start in [README.md](../../../README.md#quick-start). Three identity
+See the Quick start in [README.md](../../../README.md#quick-start). Two identity
 sites, and `just test-contract` fails when they disagree.
 
 ## 2. Enable Actions

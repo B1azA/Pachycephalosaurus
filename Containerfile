@@ -8,9 +8,9 @@
 # GHCR package under it. This value is the fallback for local `just build` and
 # the image identity metadata.
 #
-# Two other files carry the name as a literal: the Justfile's IMAGE_NAME default
-# and artifacthub-repo.yml's repositoryID. tests/contract/identity_test.bats
-# fails when the three disagree. See "Quick start" in README.md.
+# One other file carries the name as a literal: the Justfile's IMAGE_NAME
+# default. tests/contract/identity_test.bats fails when the two disagree.
+# See "Quick start" in README.md.
 ###############################################################################
 
 ###############################################################################
