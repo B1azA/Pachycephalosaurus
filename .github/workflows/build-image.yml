@@ -29,7 +29,7 @@ env:
   # Single-branch model: main is the only branch and publishes the stable stream.
   TAG_STREAM: "stable"
   REGISTRY_CACHE_WRITE: "1" # CI always writes the layer cache; local builds stay read-only
-  ENABLE_RECHUNKING: "false"
+  ENABLE_RECHUNKING: "true"
   RECHUNK_MAX_LAYERS: "128"
 
 concurrency:
