@@ -90,6 +90,17 @@ just test-unit        # Run the Bats test suite
 
 ---
 
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| :--- | :--- | :--- |
+| No Flatpaks after the first boot | `flatpak-preinstall.service` ran before the network was up, or failed once | `systemctl status flatpak-preinstall.service`; re-run it with `sudo systemctl restart flatpak-preinstall.service` |
+| `brew` is not found | Homebrew is unpacked by `brew-setup.service` on first boot | log out and back in; check `systemctl status brew-setup.service` |
+| `ujust` shows no custom commands | the merged `/usr/share/ublue-os/just/60-custom.just` was not written | rebuild the image; `build/10-overlay.sh` merges `custom/ujust/*.just` |
+| The image does not update | `uupd.timer` only runs on AC power for laptops | `systemctl status uupd.timer`; `sudo systemctl start uupd.service` to update now |
+
+---
+
 ## Image signing
 
 The image is signed **keyless** in CI, through Cosign's OIDC flow, on the run that
