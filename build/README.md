@@ -51,6 +51,9 @@ dnf5 install -y package-name
 ```
 
 - Scripts run as root, with the build context at `/ctx`.
+- Commit the script executable (`chmod +x`). The Containerfile runs it as
+  `/ctx/build/<name>.sh`, so a missing bit fails the build with exit code 126
+  (permission denied). `tests/template/build-phases_test.bats` enforces this.
 - Use `dnf5`, never `dnf` or `yum`, and always `-y`.
 - Disable any repository you enable. `copr_install_isolated` does it for COPRs.
   As a backstop, `90-cleanup.sh` disables every `/etc/yum.repos.d/*.repo` that

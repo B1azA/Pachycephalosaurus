@@ -79,8 +79,11 @@ value, so build through `just`; a bare `podman build .` is unsupported.
 ## Examples
 
 `build/*.sh.example` are inactive until you activate them: rename the file off
-`.example` and add a `RUN` block after the package phase.
+`.example`, commit it executable (`chmod +x` — the Containerfile runs it as a
+program, and a missing bit fails the build with exit code 126), and add a `RUN`
+block after the package phase.
 [build/README.md](../../../build/README.md) has the block to copy.
+`tests/template/build-phases_test.bats` fails if a phase is not executable.
 
 `50-nvidia.sh.example` pulls `ghcr.io/ublue-os/akmods-nvidia-open` through a
 `skopeo` policy that accepts only images signed by `build/akmods-cosign.pub`, a
