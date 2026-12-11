@@ -263,6 +263,14 @@ jobs:
       - name: Verify the published signature
         # The reusable verifies keyless signatures itself; in key mode it does
         # not, so verify against the public key the image ships.
+        #
+        # --new-bundle-format=false is required: cosign v3 defaults it to true,
+        # which makes `verify` check the new OCI-bundle (attestation) format
+        # instead of the legacy `.sig` tag. The image's only new-format artifact
+        # is the keyless SLSA provenance attestation, so the default fails with
+        # "no matching attestations: expected key signature, not certificate".
+        # The signature lives in the legacy `.sig` tag — the one containers/image
+        # (podman, bootc) reads — so verification must target that format.
         if: steps.push.outcome == 'success'
         continue-on-error: true
         shell: bash
@@ -270,6 +278,7 @@ jobs:
           set -euo pipefail
           cosign verify \
             --key custom/files/etc/pki/containers/cosign.pub \
+            --new-bundle-format=false \
             "${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.push.outputs.digest }}"
 
       - name: Build telemetry summary

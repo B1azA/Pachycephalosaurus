@@ -88,6 +88,16 @@ Actions certificate carries no email SAN, so no keyless policy entry can match.
 New bundle format must stay off (`new-bundle-format: false`): containers/image
 discovers signatures only through the legacy `.sig` tag.
 
+`build-image.yml`'s own `cosign verify` step must pass `--new-bundle-format=false`
+too. cosign v3 flipped that flag's default to `true`, which makes `verify` check
+the new OCI-bundle (attestation) format; the image's only new-format artifact is
+the keyless SLSA provenance attestation, so the default fails with "no matching
+attestations: expected key signature, not certificate" even though the legacy
+`.sig` signature is valid. The flag is deprecated and will eventually be removed,
+at which point `cosign verify` cannot check a legacy-signed image at all — the
+reusable's `.sig` assertion and the "Fail if the image was not signed" gate are
+the durable checks, and device verification is the real one.
+
 Rotating the key is a deliberate act: generate a new pair, replace both secrets,
 commit the new `cosign.pub`, and rebuild — machines then trust the new key on the
 next update.
