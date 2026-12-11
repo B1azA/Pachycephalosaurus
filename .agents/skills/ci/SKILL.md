@@ -62,27 +62,35 @@ artifact is kept for 90 days.
 
 ## Signing
 
-Keyless OIDC via Cosign, on the run that publishes the image. There are no keys
-to generate or store; the workflow needs `id-token: write` and `packages: write`.
-The README has the command to verify an image.
+Static-key signing via Cosign, on the run that publishes the image. The private
+key and its passphrase live in the `COSIGN_PRIVATE_KEY` and `COSIGN_PASSWORD`
+repository secrets; the public key is committed at
+`custom/files/etc/pki/containers/cosign.pub` and ships in the image at
+`/etc/pki/containers/cosign.pub`. `build-image.yml` signs with
+`signing-mode: key`, verifies against the shipped public key, and fails the build
+when the signature is missing — an unsigned push would be rejected by every
+installed machine.
 
-Nothing checks the signature on an installed system, so `00-image-info.sh` writes
-an unverified update transport (`ostree-unverified-image:docker://…`) and the
-README says so. `ostree-image-signed:` would send the client to
-`/etc/containers/policy.json`, which Common supplies with no scope for this
-namespace — it would verify against the `""` catch-all,
-`insecureAcceptAnything`, and report success having checked nothing. Adding a
-scope does not rescue it while signing stays keyless: containers/image matches a
-Fulcio certificate on `subjectEmail` alone (mandatory, exact, with a standing
-FIXME for URI SANs in `signature/fulcio_cert.go`), and a GitHub Actions
-certificate names its workflow in a URI SAN with no email to match. Device-side
-verification is a key-based signing change first, a policy change second.
-`tests/contract/image-signing_test.bats` fails if either side moves alone.
+Installed systems update over `ostree-image-signed:docker://…`, so the client
+verifies the image against `/etc/containers/policy.json` before deploying it.
+`build/25-signing-policy.sh` merges one `sigstoreSigned` scope naming the public
+key into the policy Common ships (via jq — never replacing the file, which would
+freeze the inherited scopes) and writes the `registries.d`
+`use-sigstore-attachments` entry the client needs to fetch the signature at all.
+`tests/contract/image-signing_test.bats` fails if the transport, the shipped key,
+the policy scope, the registries.d entry or the README claim move apart.
 
-The identity regexp `sign-and-publish` passes is scoped with `github.repository`,
-not `github.repository_owner`. Matching the owner and then any repository accepts
-a signature minted by any repository in the org, and `github.repository` keeps the
-scope correct in a fork without hardcoding it.
+Key-based, not keyless, is what makes this work: containers/image matches a
+cosign signature on the public key in the policy scope, while a keyless Fulcio
+certificate names its identity in a URI SAN and containers/image compares on
+`subjectEmail` alone (a standing FIXME in `signature/fulcio_cert.go`). A GitHub
+Actions certificate carries no email SAN, so no keyless policy entry can match.
+New bundle format must stay off (`new-bundle-format: false`): containers/image
+discovers signatures only through the legacy `.sig` tag.
+
+Rotating the key is a deliberate act: generate a new pair, replace both secrets,
+commit the new `cosign.pub`, and rebuild — machines then trust the new key on the
+next update.
 
 ## Renovate
 

@@ -103,20 +103,26 @@ just test-unit        # Run the Bats test suite
 
 ## Image signing
 
-The image is signed **keyless** in CI, through Cosign's OIDC flow, on the run that
-publishes it. There are no keys to generate or store. Verify a published image with:
+The image is signed with a **static key** in CI, with Cosign, on the run that
+publishes it. The two repository secrets it needs are `COSIGN_PRIVATE_KEY` (the
+cosign private key) and `COSIGN_PASSWORD` (its passphrase). Verify a published
+image with:
 
 ```bash
 cosign verify \
-  --certificate-identity-regexp="https://github.com/b1aza/pachycephalosaurus/.github/workflows/" \
-  --certificate-oidc-issuer="https://token.actions.githubusercontent.com" \
+  --key custom/files/etc/pki/containers/cosign.pub \
   ghcr.io/b1aza/pachycephalosaurus:stable
 ```
 
-The signature is checked **in CI, on the way to publication, and is not verified on the device.**
-The installed system updates over `ostree-unverified-image:docker://…`
-(`build/00-image-info.sh`), because the trust policy the image ships has no scope
-for this namespace: a signed transport would fall through to
-`/etc/containers/policy.json`'s `""` catch-all (`insecureAcceptAnything`) and
-report success having checked nothing. Device-side verification is a key-based
-signing change first, a policy change second.
+The signature is **verified on the device.** Installed systems update over
+`ostree-image-signed:docker://…` (`build/00-image-info.sh`), so the client checks
+the image against `/etc/containers/policy.json` before deploying it.
+`build/25-signing-policy.sh` merges a `sigstoreSigned` scope naming the public
+key the image ships at `/etc/pki/containers/cosign.pub`, and writes the
+`registries.d` entry that makes containers/image fetch the signature at all. A
+machine that cannot verify an image refuses the update.
+
+Key-based signing is what makes device verification possible here: containers/image
+matches a cosign signature on the public key in the policy scope, whereas a
+keyless (Fulcio) signature names its identity in a URI SAN that the matcher —
+which compares `subjectEmail` only — cannot see.

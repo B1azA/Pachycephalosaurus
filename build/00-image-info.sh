@@ -40,29 +40,23 @@ if [[ -z "${FEDORA_MAJOR_VERSION:-}" && -r "${OS_RELEASE}" ]]; then
 fi
 : "${FEDORA_MAJOR_VERSION:?FEDORA_MAJOR_VERSION must be set or derivable from ${OS_RELEASE}}"
 
-# The update source, and deliberately an *unverified* transport: nothing on an
-# installed system can check this image's signature, so claiming otherwise would
-# be decorative.
+# The update source is a *signed* transport: the client verifies the image's
+# cosign signature against /etc/containers/policy.json before deploying it. That
+# policy is the one Common's shared overlay ships, with this image's namespace
+# merged in by build/25-signing-policy.sh, naming the key CI signs with
+# (/etc/pki/containers/cosign.pub).
 #
-# `ostree-image-signed:` means "verify against /etc/containers/policy.json
-# first". That policy comes from Common's shared overlay (10-overlay.sh), whose
-# only sigstore scopes are ghcr.io/ublue-os and quay.io/toolbx-images; this
-# namespace falls through to the `""` catch-all, which is
-# insecureAcceptAnything. A signed transport would therefore report success
-# without checking anything.
-#
-# Adding a scope would not fix it either, because the image is signed keyless:
-# the identity lives in a URI SAN
-# (https://github.com/${IMAGE_VENDOR}/${IMAGE_NAME}/.github/workflows/...), and
-# containers/image matches a Fulcio certificate on `subjectEmail` alone —
-# mandatory, exact, with an explicit FIXME for URI SANs in
-# signature/fulcio_cert.go. A GitHub Actions certificate carries no email SAN,
-# so no policy entry can match one. Device-side enforcement needs key-based
-# signing first; see README "Image signing".
+# Key-based signing is what makes this possible: containers/image matches a
+# cosign signature to the public key in the policy scope, and fetches it through
+# the registries.d sigstore-attachments entry the same build phase writes. A
+# keyless (Fulcio) signature could not be matched here — containers/image
+# compares on the certificate's `subjectEmail` alone, and a GitHub Actions
+# certificate names its workflow in a URI SAN with no email to match. See
+# README "Image signing".
 #
 # Keep the docker:// spelling: the ISO path in the Justfile strips the transport
 # with `sed 's|.*docker://||'` to recover the published reference.
-IMAGE_REF="ostree-unverified-image:docker://ghcr.io/${IMAGE_VENDOR}/${IMAGE_NAME}"
+IMAGE_REF="ostree-image-signed:docker://ghcr.io/${IMAGE_VENDOR}/${IMAGE_NAME}"
 
 json_escape() {
 	local value=$1

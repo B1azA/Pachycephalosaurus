@@ -71,8 +71,9 @@ ARG VERSION=""
 ##   - Files from @projectbluefin/common at /oci/common (includes branding/artwork content)
 ##   - Files from @ublue-os/brew at /oci/brew
 ## Scripts run in the order of the RUN blocks below: image identity, runtime
-## overlays, default packages and services, then cleanup. An activated example
-## gets its own block between the package phase and the cleanup phase.
+## overlays, default packages and services, the signing trust policy, then
+## cleanup. An activated example gets its own block between the package phase
+## and the cleanup phase.
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/boot \
@@ -106,6 +107,14 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/boot \
     --mount=type=tmpfs,dst=/tmp \
     /ctx/build/20-packages-and-services.sh
+
+### SIGNING TRUST POLICY
+## Adds this image's namespace to the containers trust policy and enables
+## sigstore signature lookup, so an `ostree-image-signed:` update is verified
+## against the CI signing key. Runs after the package phase so jq is present.
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    --mount=type=tmpfs,dst=/tmp \
+    /ctx/build/25-signing-policy.sh
 
 ### CLEANUP
 ## Finalises package and Flatpak sources, then prunes build artifacts before

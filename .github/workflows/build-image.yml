@@ -47,6 +47,12 @@ jobs:
       packages: write
       id-token: write
       attestations: write
+    # cosign reads the private-key passphrase from COSIGN_PASSWORD. It is set at
+    # the job level because a composite action inherits env from the job, not
+    # from the `uses:` step that calls it, and the passphrase must reach the
+    # reusable's key-based `cosign sign` step.
+    env:
+      COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
 
     steps:
       - name: Prepare environment
@@ -238,16 +244,33 @@ jobs:
           retention-days: 90
 
       - name: Sign and publish
+        id: sign
+        # Key-based signing is what makes the `ostree-image-signed:` update
+        # transport on installed systems work: a push that is not signed would
+        # be rejected by every machine at its next update. The gate below turns
+        # a silent signing failure into a red build.
         continue-on-error: true
         uses: projectbluefin/actions/bootc-build/sign-and-publish@c2fbf14d383ff29cf59df824255956cb72279a15 # v1
         with:
           image: ${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}
           digest: ${{ steps.push.outputs.digest }}
-          signing-mode: keyless
+          signing-mode: key
+          signing-key: ${{ secrets.COSIGN_PRIVATE_KEY }}
           generate-sbom: false
           push-attestation: true
-          certificate-identity-regexp: https://github.com/${{ github.repository }}/.github/workflows/
           github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify the published signature
+        # The reusable verifies keyless signatures itself; in key mode it does
+        # not, so verify against the public key the image ships.
+        if: steps.push.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          cosign verify \
+            --key custom/files/etc/pki/containers/cosign.pub \
+            "${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.push.outputs.digest }}"
 
       - name: Build telemetry summary
         shell: bash
@@ -269,4 +292,11 @@ jobs:
         if: always() && github.ref == 'refs/heads/main' && steps.push.outcome == 'success' && steps.sbom-digest.outcome != 'success'
         run: |
           echo "::error::No SBOM was recorded for this image. Re-run this build."
+          exit 1
+
+      - name: Fail if the image was not signed
+        if: always() && github.ref == 'refs/heads/main' && steps.push.outcome == 'success' && steps.sign.outputs.image-signed != 'true'
+        run: |
+          echo "::error::The image was pushed but not signed. Installed systems update over ostree-image-signed: and reject an unsigned image, so this build is not releasable."
+          echo "::error::Check that the COSIGN_PRIVATE_KEY and COSIGN_PASSWORD secrets are set and that the Sign and publish step succeeded."
           exit 1
