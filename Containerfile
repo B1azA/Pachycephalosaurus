@@ -50,9 +50,9 @@ COPY --from=common /system_files /oci/common
 COPY --from=brew /system_files /oci/brew
 
 # Base Image - COSMIC desktop (Fedora official OSTree desktop)
-# Renovate tracks the Fedora major tag; cross-major bumps stay disabled in
-# .github/renovate.json and are bumped here by hand.
-FROM quay.io/fedora-ostree-desktops/cosmic-atomic:44
+# Pinned by tag and digest. Renovate keeps the digest current; cross-major bumps
+# stay disabled in .github/renovate.json and are done here by hand.
+FROM quay.io/fedora-ostree-desktops/cosmic-atomic:44@sha256:467771c9d089c0539c00cc5876cb2b5f1c1c1995f853642c48eca094121bb740
 
 # Image identity - these define how bootc, fastfetch, and the ublue ecosystem
 # recognize your image. Change these to match your project name.
