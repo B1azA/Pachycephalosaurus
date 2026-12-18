@@ -15,6 +15,7 @@ set -euo pipefail
 #   fzf   - ujust --choose, without a first-use Homebrew download
 #   jq    - the ublue setup hooks and several recipes
 #   uupd  - background update policy, from the ublue-os/packages COPR
+#   libnotify - notify-send, used by uupd and by the update notifications
 ###############################################################################
 
 # Source helper functions
@@ -26,7 +27,7 @@ shopt -s nullglob
 
 echo "::group:: Install Default Packages"
 
-dnf5 install -y just gum fzf jq
+dnf5 install -y just gum fzf jq libnotify
 
 echo "::endgroup::"
 

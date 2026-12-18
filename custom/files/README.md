@@ -9,3 +9,23 @@ tmpfiles.d and sysusers.d entries, and other system payloads the template ships.
 
 `custom/config/` is the seam for new-user configuration instead. The `customize`
 skill decides which seam a given file belongs in.
+
+## Shipped files
+
+- `etc/pki/containers/cosign.pub` — the public key CI signs the image with; the
+  `sigstoreSigned` policy scope in `build/25-signing-policy.sh` names it.
+- `usr/libexec/pachy-updates-notify` — desktop notifications for automatic
+  updates (start and finish), run by the drop-in below.
+- `usr/lib/systemd/system/uupd.service.d/50-notify.conf` — drop-in that calls
+  the notifier from `ExecStartPre` and `ExecStopPost` of `uupd.service`.
+
+### Update notifications
+
+`50-notify.conf` wraps every automatic `uupd` run: `pachy-updates-notify start`
+sends "Update started" only when an update is actually available (`uupd
+update-check`, or pending system Flatpaks), so the four daily timer runs stay
+quiet when the system is current, and `finish` reports success — or a critical
+"Update failed". Notifications reach the desktop through `machinectl shell
+<uid>@ notify-send`, the same path uupd uses, because a root service cannot talk
+to a user's session bus. `libnotify` (for `notify-send`) is installed by
+`build/20-packages-and-services.sh`.

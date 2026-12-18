@@ -42,12 +42,13 @@ intermediate promotion Pull Requests):
 ## Customizations
 
 - **System packages (`build/20-packages-and-services.sh`):**
-  - Adds `just`, `gum`, `fzf` and `jq` on top of the base image.
+  - Adds `just`, `gum`, `fzf`, `jq` and `libnotify` on top of the base image.
   - Keeps the COSMIC desktop as shipped by the base, including `cosmic-term`.
 - **Runtime tooling:**
   - **Homebrew:** Pre-staged at build time and unpacked on first boot (`brew-setup.service`).
   - **Flatpaks:** Declared in `custom/flatpaks/` and installed automatically on first boot (`flatpak-preinstall.service`).
   - **Client updates:** Handled automatically by `uupd` (updates the OS image, Flatpaks, and Brew packages).
+  - **Update notifications:** A `uupd.service` drop-in notifies the logged-in user when an automatic update starts and when it finishes — with a warning if it failed. See `custom/files/README.md`.
 
 ---
 

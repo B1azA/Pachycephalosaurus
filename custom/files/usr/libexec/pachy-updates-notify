@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# pachy-updates-notify — desktop notifications around an automatic uupd run.
+#
+# The uupd.service drop-in (50-notify.conf) calls this twice:
+#   start   (ExecStartPre)  tell the logged-in user an update is beginning
+#   finish  (ExecStopPost)  tell them it finished
+#
+# "start" is gated on an update actually being available, so the four daily
+# timer runs stay silent when the system is already up to date. The gate checks
+# the booted image (uupd's own `update-check`) and the system Flatpaks.
+#
+# Notifications reach the desktop through `machinectl shell <uid>@ notify-send`,
+# the same mechanism uupd itself uses (ublue-os/uupd pkg/session): a root
+# service cannot talk to a user's session bus directly, and machinectl enters
+# the user's session for us.
+
+set -euo pipefail
+
+MACHINECTL="${MACHINECTL:-/usr/bin/machinectl}"
+LOGINCTL="${LOGINCTL:-/usr/bin/loginctl}"
+NOTIFY_SEND="${NOTIFY_SEND:-/usr/bin/notify-send}"
+UUPD="${UUPD:-/usr/bin/uupd}"
+FLATPAK="${FLATPAK:-/usr/bin/flatpak}"
+STATE_FILE="${STATE_FILE:-/run/pachy-updates-notify.state}"
+
+# Prefer the image's own name so the notification matches the OS identity; fall
+# back to a generic label if os-release is unreadable.
+_image_name="$(sed -n 's/^NAME="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' /usr/lib/os-release 2>/dev/null | head -n1 || true)"
+APP_NAME="${APP_NAME:-${_image_name:-System} Updates}"
+
+# notify <summary> <body> [urgency]
+notify() {
+	local summary="$1" body="$2" urgency="${3:-normal}" uid
+	while read -r uid; do
+		if [[ -z "${uid}" ]]; then
+			continue
+		fi
+		# machinectl shell runs as the target user; his session bus is where the
+		# notification daemon lives. Failure is non-fatal: a headless user, or
+		# no notification daemon, is not a reason to fail the update unit.
+		timeout 15 "${MACHINECTL}" shell "${uid}@" \
+			"${NOTIFY_SEND}" --app-name "${APP_NAME}" --urgency "${urgency}" \
+			"${summary}" "${body}" >/dev/null 2>&1 || true
+	done < <("${LOGINCTL}" list-users --no-legend 2>/dev/null | awk '$1 ~ /^[0-9]+$/ && $1 != 0 { print $1 }')
+}
+
+# updates_available: true when at least one update source has something pending.
+updates_available() {
+	# Booted image: `update-check` exits 0 when an update is available and 77
+	# when the image is current.
+	if "${UUPD}" update-check >/dev/null 2>&1; then
+		return 0
+	fi
+
+	# System Flatpaks. Capture first: `| grep -q` can SIGPIPE the producer under
+	# pipefail and report a false negative.
+	if [[ -x "${FLATPAK}" ]]; then
+		local flatpak_updates
+		flatpak_updates="$("${FLATPAK}" remote-ls --updates --system --app 2>/dev/null || true)"
+		if [[ -n "${flatpak_updates}" ]]; then
+			return 0
+		fi
+	fi
+
+	return 1
+}
+
+case "${1:-}" in
+start)
+	if updates_available; then
+		: >"${STATE_FILE}"
+		notify "Update started" "Downloading updates in the background." normal
+	fi
+	;;
+finish)
+	# Only report a run we announced.
+	if [[ ! -e "${STATE_FILE}" ]]; then
+		exit 0
+	fi
+	rm -f "${STATE_FILE}"
+	if [[ "${SERVICE_RESULT:-success}" == "success" ]]; then
+		notify "Update finished" "Updates were installed." normal
+	else
+		notify "Update failed" "The update did not complete. See: journalctl -u uupd.service" critical
+	fi
+	;;
+*)
+	echo "usage: ${0##*/} start|finish" >&2
+	exit 2
+	;;
+esac
