@@ -1,26 +1,17 @@
 # Brewfile for development tools
-# Uncomment packages you want to install
+# Installed by: ujust install-dev-tools
 
-# Container and orchestration tools
-# brew "kind"           # Kubernetes in Docker
-# brew "kubectl"        # Kubernetes CLI
-# brew "k9s"            # Kubernetes TUI
-# brew "helm"           # Kubernetes package manager
+# Version control and GitHub
+brew "git"          # Distributed version control
+brew "gh"           # GitHub CLI
+brew "lazygit"      # Terminal UI for git
 
-# Cloud tools
-# brew "awscli"         # AWS CLI
-# brew "azure-cli"      # Azure CLI
+# Editor
+brew "neovim"       # Installs the nvim binary
 
-# Programming languages and tools
-# brew "go"             # Go programming language
-# brew "node"           # Node.js
-# brew "python@3.12"    # Python
-# brew "rust"           # Rust programming language
+# Language toolchains
+brew "uv"           # Fast Python package and project manager
+brew "rustup"       # Rust toolchain installer
 
-# Build tools
-# brew "cmake"          # Cross-platform build system
-# brew "ninja"          # Small build system
-
-# Debugging and profiling
-# brew "gdb"            # GNU debugger
-# brew "valgrind"       # Memory debugging tool
+# TeX typesetting
+brew "texlive"
