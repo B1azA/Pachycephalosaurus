@@ -12,6 +12,22 @@
 # App IDs are listed at https://flathub.org/ and verified by
 # `just validate-flatpaks` before a change can land.
 
+# Music player for large local collections (Gapless, also known as G4Music).
+[Flatpak Preinstall com.github.neithern.g4music]
+Branch=stable
+
+# Camera for the COSMIC desktop: photos, video, QR codes and a virtual camera.
+[Flatpak Preinstall io.github.cosmic_utils.camera]
+Branch=stable
+
+# Minimalistic keyboard-driven document viewer for PDF and DjVu.
+[Flatpak Preinstall org.pwmt.zathura]
+Branch=stable
+
+# GNOME image viewer, for browsing and quick edits.
+[Flatpak Preinstall org.gnome.Loupe]
+Branch=stable
+
 # Audit and restrict the permissions of installed Flatpaks. There is no RPM
 # equivalent, so this only makes sense as a Flatpak.
 [Flatpak Preinstall com.github.tchx84.Flatseal]
