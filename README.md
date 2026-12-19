@@ -80,6 +80,23 @@ ujust configure-dev-groups    # Add current user to docker and libvirt groups
 ujust install-config          # Re-apply image defaults (backs up existing files)
 ```
 
+`ujust install-dev-tools` installs these Homebrew formulae from
+`custom/brew/development.Brewfile`:
+
+| Formula | What it provides |
+| :--- | :--- |
+| `git` | Homebrew git, ahead of the system one in `PATH` |
+| `gh` | GitHub CLI |
+| `lazygit` | Terminal UI for git |
+| `neovim` | The `nvim` editor |
+| `uv` | Python project and package manager |
+| `rustup` | Rust toolchain installer; run `rustup default stable` afterwards |
+| `texlive` | TeX distribution, the largest of the set |
+
+Homebrew also pulls each formula's dependencies. `ujust install-default-apps`
+reads `custom/brew/default.Brewfile`, which is still an empty template, so it
+installs nothing until packages are added there.
+
 ### Optional: OpenCode in a sandbox
 `ujust setup-opencode-sandbox` writes `~/.local/bin/opencode-server-safe` and a
 generated server password in `~/.local/state/opencode-sandbox/server.env`. The
