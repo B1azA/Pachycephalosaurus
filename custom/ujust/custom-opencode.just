@@ -4,9 +4,9 @@
 ############################
 ## OpenCode as a local server inside a bubblewrap sandbox.
 ##
-## The recipe installs nothing. It writes a launcher and a generated server
-## password under the user's state directory; the launcher then starts
-## `opencode serve` with the sandbox around it.
+## The recipe installs nothing. It writes a launcher, a generated server
+## password and a systemd user unit under the user's state/config directories,
+## then enables and starts that unit.
 ##
 ## `opencode` comes from Homebrew: Control Center's Agentic Tools bundle
 ## already includes it, or install it with `brew install opencode`.
@@ -56,8 +56,10 @@ setup-opencode-sandbox port="49375":
         else
             password="$(head -c 32 /dev/urandom | base64 | tr -d '\n')"
         fi
-        umask 077
-        printf 'OPENCODE_SERVER_PASSWORD=%s\n' "${password}" >"${ENV_FILE}"
+        (
+            umask 077
+            printf 'OPENCODE_SERVER_PASSWORD=%s\n' "${password}" >"${ENV_FILE}"
+        )
         echo "Generated a new server password in ${ENV_FILE}"
     else
         chmod 600 "${ENV_FILE}"
@@ -128,6 +130,38 @@ setup-opencode-sandbox port="49375":
         "${OPENCODE_REAL}" serve --port "${PORT}" --hostname 127.0.0.1
     EOF
     chmod +x "${WRAPPER_BIN}"
+
+    UNIT_DIR="${XDG_CONFIG_HOME:-${HOME}/.config}/systemd/user"
+    UNIT_FILE="${UNIT_DIR}/opencode-sandbox.service"
+    install -d "${UNIT_DIR}"
+
+    # Unquoted heredoc: BREW_PREFIX and PORT expand here, while %h stays for
+    # systemd to resolve to the user's home directory.
+    cat <<EOF >"${UNIT_FILE}"
+    [Unit]
+    Description=OpenCode Sandbox Server (bwrap)
+    After=network-online.target
+
+    [Service]
+    Type=simple
+    Environment=PATH=${BREW_PREFIX}/bin:${BREW_PREFIX}/sbin:%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+    ExecStart=%h/.local/bin/opencode-server-safe ${PORT}
+    Restart=on-failure
+    RestartSec=3
+
+    [Install]
+    WantedBy=default.target
+    EOF
+
+    if [[ -n "${XDG_RUNTIME_DIR:-}" ]] && systemctl --user show-environment >/dev/null 2>&1; then
+        systemctl --user daemon-reload
+        systemctl --user enable opencode-sandbox.service
+        systemctl --user restart opencode-sandbox.service
+        echo "Enabled and started ${UNIT_FILE}"
+        echo "For a server that also runs before login: sudo loginctl enable-linger $(id -un)"
+    else
+        echo "systemd user manager is not reachable; ${UNIT_FILE} was written but not enabled." >&2
+    fi
 
     echo "Done: ${WRAPPER_BIN}"
     echo "Start the sandboxed server with: opencode-server-safe [port]"
