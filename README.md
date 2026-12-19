@@ -80,6 +80,22 @@ ujust configure-dev-groups    # Add current user to docker and libvirt groups
 ujust install-config          # Re-apply image defaults (backs up existing files)
 ```
 
+### Optional: OpenCode in a sandbox
+`ujust setup-opencode-sandbox` writes `~/.local/bin/opencode-server-safe` and a
+generated server password in `~/.local/state/opencode-sandbox/server.env`. The
+launcher runs `opencode serve` inside bubblewrap, with only `~/AI_Playground`
+shared read-write and a throwaway home directory.
+
+Prerequisites: `opencode` comes from Homebrew (Control Center's **Agentic
+Tools** bundle already includes it, or run `brew install opencode`). `bwrap`
+ships with the image because Flatpak depends on bubblewrap.
+
+```bash
+ujust setup-opencode-sandbox        # default port 49375
+ujust setup-opencode-sandbox 5000   # custom port
+opencode-server-safe                # start the sandboxed server
+```
+
 ### Local testing & building
 ```bash
 just build            # Build the container image locally

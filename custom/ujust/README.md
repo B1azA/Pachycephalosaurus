@@ -8,6 +8,7 @@ recursive, so recipes can be grouped into subdirectories by topic.
 ## Files
 
 - `custom-apps.just` — Homebrew shortcuts
+- `custom-opencode.just` — an OpenCode server launcher in bubblewrap
 - `custom-system.just` — system configuration
 
 ## Writing a recipe
